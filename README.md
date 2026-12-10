@@ -4,8 +4,9 @@
 пайплайн для заказов интернет-магазина.
 загрузка из CSV файлика, очистка и проверка качества. 
 Стек-Apache Airflow 2.10.4 (!), PostgreSQL 16
-
 ## Структура репозитория
+
+```text
 hw_2_ds/
 ├── dags/
 │   └── orders_pipeline.py
@@ -31,6 +32,7 @@ hw_2_ds/
 ├── docker-compose.yml
 ├── README.md
 └── requirements.txt
+```
 
 
 ## Архитектура слоёв
