@@ -5,6 +5,34 @@
 загрузка из CSV файлика, очистка и проверка качества. 
 Стек-Apache Airflow 2.10.4 (!), PostgreSQL 16
 
+## Структура репозитория
+hw_2_ds/
+├── dags/
+│   └── orders_pipeline.py
+├── src/
+│   ├── db.py
+│   ├── load_stg.py
+│   ├── transform_ods.py
+│   └── quality.py
+├── sql/
+│   └── init_schema.sql
+├── sample_data/
+│   ├── batch_001.csv
+│   └── batch_002.csv
+├── evidence/
+│   ├── tv_db_4.png
+│   ├── tv_full_db_3.png
+│   ├── tv_graph_evidence_1.png
+│   ├── tv_init_run_2.png
+│   └── tv_secondary_run_2.png
+├── .env.example
+├── .gitignore
+├── conf.json
+├── docker-compose.yml
+├── README.md
+└── requirements.txt
+
+
 ## Архитектура слоёв
 **staging** - сырые данные из источника
 - table: `stg.orders`
@@ -35,9 +63,9 @@ docker compose exec airflow-webserver airflow users create --username airflow --
 Get-Content sql/init_schema.sql | docker compose exec -T postgres psql -U airflow -d airflow
 
 
-## http://localhost:8080 
+http://localhost:8080 
 , логин/пароль - airflow
-Запуск DAG orders_pipeline поусловию - 
+Запуск DAG orders_pipeline по условию - 
 batch_001— первая загрузка
 batch_002— инкремент
 
@@ -52,4 +80,4 @@ tv_db_4.png — накопление пакетов в STG
 
 ## не без проблем
 
-сначала использовалась версия 3.x, но в ней сломаласб команда создания пользователя, отсутствует нужный компонент dag-processor -Ю переход на версию Airflow 2.10.4
+сначала использовалась версия 3.x, но в ней сломалась команда создания пользователя, отсутствует нужный компонент dag-processor -Ю переход на версию Airflow 2.10.4
