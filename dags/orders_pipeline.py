@@ -8,7 +8,8 @@ sys.path.insert(0, "/opt/airflow/src")
 from load_stg import load_stg
 from transform_ods import transform_to_ods
 from quality import run_quality_checks
-
+from build_mart import build_mart
+from quality_mart import run_mart_quality
 
 DEFAULT_ARGS = {
                 "owner": "student",
@@ -19,12 +20,12 @@ DEFAULT_ARGS = {
 
 @dag(
     dag_id= "orders_pipeline",
-    description= "ETL заказов: CSV -> STG -> ODS + проверки качества",
+    description= "ETL заказов:CSV-> STG-> ODS-> витрина mart, финальные проверки",
     schedule= None,
     start_date= datetime(2026, 12, 1),
     catchup= False,
     default_args= DEFAULT_ARGS,
-    tags= ["hw_2", "orders"],
+    tags= ["hw_2", "hw_3", "orders"],
 )
 def orders_pipeline():
 
@@ -47,9 +48,20 @@ def orders_pipeline():
         res= run_quality_checks()
         return {**transform_result, **res}
 
+    @task
+    def refresh_mart_task(quality_result: dict) -> dict:
+        res= build_mart()
+        return {**quality_result, **res}
+
+    @task
+    def mart_quality_task(mart_result: dict) -> dict:
+        res= run_mart_quality()
+        return {**mart_result, **res}
+
     stg= load_to_stg_task()
     ods= transform_task(stg)
     q= quality_task(ods)
-
+    mrt= refresh_mart_task(q)
+    mqt= mart_quality_task(mrt)
 
 orders_pipeline()
