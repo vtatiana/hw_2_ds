@@ -133,9 +133,25 @@ password airflow
 - tv_hw3_mart_quality_ok_1.png, tv_hw3_mart_quality_ok_2.png — результаты проверок 1 - terminal, 2 - airflow.
 - tv_hw3_mart_error_example.png — пример ПОЙМАННОЙ ошибки проверкой
 
-## отлчичающиеся файлы ДЗ3 по сравнению с ДЗ2
+## отлчичающиеся файлы ДЗ3 по сравнению с ДЗ2  
 - dags/orders_pipeline.py — обновлён + refresh_mart_task,mart_quality_task
 - src/build_mart.py — наполнение витрины
 - src/quality_mart.py — проверки витрины
 - sql/create_mart.sql — структура витрины
 - docker-compose.yml — добавлен сервис metabase
+
+
+
+## Дополнительно
+
+### Инкрементальное обновление витрины 
+Закомментила код для основного задания в BUILD_MART.PY,для допов написала новый.
+Вместо TRUNCATE+INSERT для каждого дня проверяется, изменился ли он. Если нет - в витрине INSERT, отличаются total_orders,total_amount - UPDATE только одной строки, совпадает - не трогаем, и возвращает mart_rows, inserted, updated
+
+Проверку можно наблюдать в evidence\evidence hw3 dop\tv_hw3_mart_updates.png. Витрина меняется, дубли не появлябтся
+
+### Оптимизация 
+На тестовои ods.orders_big на 2 млн строк запрос отбор оплаченных : SELECT COUNT(*) FROM ods.orders_big WHERE status = 'paid':
+- без индекса - Parallel Seq Scan - 44.012мс
+- с индексом idx_orders_big_status + ещё VACUUM ANALYZE - Parallel Index Only Scan - 17.467мс
+Ускорение примерно в 2.5 раз, план сменился с полного перебора данных на чтение по индексу. Скрин evidence\evidence hw3 dop\tv_hw3_mart_index_ptimization.png
